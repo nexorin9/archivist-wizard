@@ -1,0 +1,255 @@
+{
+  "version": "1.0.0",
+  "description": "归档完整性逆向推断引擎 - 示例数据规则映射表（简化版，覆盖示例数据场景）",
+  "lastUpdated": "2026-03-31",
+  "rules": [
+    {
+      "ruleId": "MDC_C01_SAMPLE",
+      "name": "MDC_C 心脏手术 - 冠脉支架植入（示例）",
+      "conditions": [
+        { "matchType": "drgPrefix", "value": "C01", "description": "MDC_C01 冠脉支架手术" },
+        { "matchType": "surgeryCode", "value": "36.06", "description": "冠脉支架植入术" }
+      ],
+      "requirements": [
+        { "category": "consent", "required": true, "docType": "consent_stent", "docName": "支架知情同意书", "remark": "支架植入前签署", "alternatives": ["consent_stent_alt"] },
+        { "category": "consent", "required": true, "docType": "consent_anesthesia", "docName": "麻醉知情同意书", "remark": "全身麻醉/局部麻醉" },
+        { "category": "record", "required": true, "docType": "record_preoperative", "docName": "术前小结", "remark": "术前24小时内" },
+        { "category": "record", "required": true, "docType": "record_operation", "docName": "支架操作记录", "remark": "导管室操作记录" },
+        { "category": "record", "required": true, "docType": "record_postoperative", "docName": "术后病程记录", "remark": "术后首日必须" },
+        { "category": "record", "required": true, "docType": "order_postop", "docName": "术后医嘱单", "remark": "支架术后医嘱" },
+        { "category": "record", "required": true, "docType": "record_discharge", "docName": "出院小结", "remark": "出院时完成" }
+      ],
+      "priority": 15,
+      "description": "心脏支架手术患者必须具备的完整文书清单",
+      "enabled": true
+    },
+    {
+      "ruleId": "SURG_APPEND_SAMPLE",
+      "name": "通用手术 - 阑尾切除术（示例）",
+      "conditions": [
+        { "matchType": "drgPrefix", "value": "D01", "description": "MDC_D01 阑尾手术" },
+        { "matchType": "surgeryCode", "value": "47.01", "description": "阑尾切除术" }
+      ],
+      "requirements": [
+        { "category": "consent", "required": true, "docType": "consent_appendectomy", "docName": "阑尾切除术知情同意书", "remark": "急诊手术时可用简化版" },
+        { "category": "consent", "required": true, "docType": "consent_anesthesia", "docName": "麻醉知情同意书", "remark": "全身麻醉/硬膜外麻醉" },
+        { "category": "record", "required": true, "docType": "record_preoperative", "docName": "术前小结", "remark": "急诊手术可简略但需记录" },
+        { "category": "record", "required": true, "docType": "record_operation", "docName": "手术记录", "remark": "包含术中所见" },
+        { "category": "record", "required": true, "docType": "record_postoperative", "docName": "术后病程记录", "remark": "术后首日记载" }
+      ],
+      "priority": 12,
+      "description": "阑尾切除术患者基本文书清单",
+      "enabled": true
+    },
+    {
+      "ruleId": "SURG_ORTHO_SAMPLE",
+      "name": "通用手术 - 骨折内固定/关节置换（示例）",
+      "conditions": [
+        { "matchType": "drgPrefix", "value": "F01", "description": "MDC_F01 髋关节手术" },
+        { "matchType": "surgeryCode", "value": "79.31", "description": "髋关节置换术" }
+      ],
+      "requirements": [
+        { "category": "consent", "required": true, "docType": "consent_ortho", "docName": "骨折手术知情同意书", "remark": "包含麻醉方式选择" },
+        { "category": "consent", "required": true, "docType": "consent_anesthesia", "docName": "麻醉知情同意书", "remark": "椎管内麻醉或全身麻醉" },
+        { "category": "record", "required": true, "docType": "record_preoperative", "docName": "术前小结", "remark": "包含假体选择" },
+        { "category": "record", "required": true, "docType": "record_operation", "docName": "手术记录", "remark": "假体型号及位置" },
+        { "category": "record", "required": true, "docType": "record_postoperative", "docName": "术后病程记录", "remark": "关注肢体血运" },
+        { "category": "record", "required": true, "docType": "order_postop", "docName": "术后医嘱单", "remark": "抗凝药物使用" }
+      ],
+      "priority": 10,
+      "description": "骨折/关节置换手术患者文书清单",
+      "enabled": true
+    },
+    {
+      "ruleId": "MDC_B01_SAMPLE",
+      "name": "MDC_B 神经系统疾病 - 脑梗死保守治疗（示例）",
+      "conditions": [
+        { "matchType": "drgPrefix", "value": "B01", "description": "MDC_B01 脑梗死" }
+      ],
+      "requirements": [
+        { "category": "record", "required": true, "docType": "record_admission", "docName": "入院记录", "remark": "24小时内完成" },
+        { "category": "record", "required": true, "docType": "record_course", "docName": "首次病程记录", "remark": "72小时内完成" },
+        { "category": "record", "required": true, "docType": "record_nursing", "docName": "护理记录", "remark": "按护理级别要求" },
+        { "category": "consent", "required": true, "docType": "consent_hospitalization", "docName": "住院知情同意书", "remark": "入院时签署" },
+        { "category": "consent", "required": true, "docType": "consent_drip", "docName": "静脉输液知情同意书", "remark": "溶栓治疗时需要" }
+      ],
+      "priority": 8,
+      "description": "脑梗死患者基本文书要求",
+      "enabled": true
+    },
+    {
+      "ruleId": "ORDER_BLOOD_SAMPLE",
+      "name": "高风险医嘱 - 输血治疗（示例）",
+      "conditions": [
+        { "matchType": "orderCode", "value": "BLOOD", "description": "输血医嘱" }
+      ],
+      "requirements": [
+        { "category": "consent", "required": true, "docType": "consent_blood", "docName": "输血知情同意书", "remark": "输血前必须签署，包含输血反应告知" },
+        { "category": "record", "required": true, "docType": "record_blood", "docName": "输血记录单", "remark": "血型、血量、滴速" },
+        { "category": "record", "required": true, "docType": "record_blood_reaction", "docName": "输血反应记录", "remark": "输血后30分钟内记录" },
+        { "category": "record", "required": true, "docType": "record_course", "docName": "病程记录", "remark": "输血原因及评价" }
+      ],
+      "priority": 17,
+      "description": "输血患者必须具备的完整文书",
+      "enabled": true
+    },
+    {
+      "ruleId": "MDC_I01_SAMPLE",
+      "name": "MDC_I 肿瘤疾病 - 结肠肿瘤手术（示例）",
+      "conditions": [
+        { "matchType": "drgPrefix", "value": "I01", "description": "MDC_I01 胃肠道肿瘤" },
+        { "matchType": "surgeryCode", "value": "45.71", "description": "结肠部分切除术" }
+      ],
+      "requirements": [
+        { "category": "consent", "required": true, "docType": "consent_tumor", "docName": "肿瘤手术知情同意书", "remark": "包含可能的扩大切除" },
+        { "category": "consent", "required": true, "docType": "consent_anesthesia", "docName": "麻醉知情同意书", "remark": "全身麻醉" },
+        { "category": "record", "required": true, "docType": "record_preoperative", "docName": "术前讨论记录", "remark": "肿瘤多学科讨论" },
+        { "category": "record", "required": true, "docType": "record_preoperative", "docName": "术前小结", "remark": "包含分期评估" },
+        { "category": "record", "required": true, "docType": "record_operation", "docName": "手术记录", "remark": "包含肿瘤分期及术式" },
+        { "category": "record", "required": true, "docType": "record_pathology", "docName": "病理检查申请单", "remark": "必须送病理" },
+        { "category": "record", "required": true, "docType": "record_discharge", "docName": "出院小结", "remark": "包含肿瘤分期及后续治疗计划" }
+      ],
+      "priority": 12,
+      "description": "结肠肿瘤手术患者文书清单",
+      "enabled": true
+    },
+    {
+      "ruleId": "MDC_H01_SAMPLE",
+      "name": "MDC_H 呼吸系统 - 肺叶切除手术（示例）",
+      "conditions": [
+        { "matchType": "drgPrefix", "value": "H01", "description": "MDC_H01 肺手术" },
+        { "matchType": "surgeryCode", "value": "32.41", "description": "肺叶切除术" }
+      ],
+      "requirements": [
+        { "category": "consent", "required": true, "docType": "consent_lung", "docName": "肺切除手术知情同意书", "remark": "大手术需充分知情" },
+        { "category": "consent", "required": true, "docType": "consent_blood", "docName": "输血知情同意书", "remark": "可能需要备血" },
+        { "category": "consent", "required": true, "docType": "consent_anesthesia", "docName": "麻醉知情同意书", "remark": "单肺通气麻醉" },
+        { "category": "record", "required": true, "docType": "record_preoperative", "docName": "术前讨论记录", "remark": "胸外科讨论" },
+        { "category": "record", "required": true, "docType": "record_preoperative", "docName": "术前小结", "remark": "包含肺功能评估" },
+        { "category": "record", "required": true, "docType": "record_operation", "docName": "手术记录", "remark": "包含术中所见及病理" },
+        { "category": "record", "required": true, "docType": "record_anesthesia", "docName": "麻醉记录单", "remark": "单肺通气记录" },
+        { "category": "record", "required": true, "docType": "record_icu_admission", "docName": "ICU转入记录", "remark": "大手术术后可能入ICU" },
+        { "category": "record", "required": true, "docType": "record_icu_daily", "docName": "ICU每日病程记录", "remark": "每日至少一次" },
+        { "category": "record", "required": true, "docType": "record_icu_transfer", "docName": "ICU转出记录", "remark": "包含转出原因及去向" },
+        { "category": "record", "required": true, "docType": "record_pathology", "docName": "病理检查申请单", "remark": "肿瘤需送病理" }
+      ],
+      "priority": 15,
+      "description": "肺叶切除手术患者完整文书清单",
+      "enabled": true
+    },
+    {
+      "ruleId": "MDC_E01_SAMPLE",
+      "name": "MDC_E 肝胆胰系统 - 胰腺手术（示例）",
+      "conditions": [
+        { "matchType": "drgPrefix", "value": "E01", "description": "MDC_E01 胰腺手术" },
+        { "matchType": "surgeryCode", "value": "52.51", "description": "胰体尾切除术" }
+      ],
+      "requirements": [
+        { "category": "consent", "required": true, "docType": "consent_hepatopancreas", "docName": "肝胆手术知情同意书", "remark": "大手术需充分知情" },
+        { "category": "consent", "required": true, "docType": "consent_blood", "docName": "输血知情同意书", "remark": "肝胆手术常需备血" },
+        { "category": "consent", "required": true, "docType": "consent_anesthesia", "docName": "麻醉知情同意书", "remark": "全身麻醉" },
+        { "category": "record", "required": true, "docType": "record_preoperative", "docName": "术前讨论记录", "remark": "科室讨论或多学科讨论" },
+        { "category": "record", "required": true, "docType": "record_preoperative", "docName": "术前小结", "remark": "包含营养状态评估" },
+        { "category": "record", "required": true, "docType": "record_operation", "docName": "手术记录", "remark": "包含重要解剖结构描述" },
+        { "category": "record", "required": true, "docType": "record_anesthesia", "docName": "麻醉记录单", "remark": "大手术麻醉记录" },
+        { "category": "record", "required": true, "docType": "record_icu_admission", "docName": "ICU转入记录", "remark": "大手术术后入ICU" },
+        { "category": "record", "required": true, "docType": "record_pathology", "docName": "病理检查申请单", "remark": "肿瘤需送病理" }
+      ],
+      "priority": 15,
+      "description": "胰腺手术患者完整文书清单",
+      "enabled": true
+    },
+    {
+      "ruleId": "ORDER_CHEMO_SAMPLE",
+      "name": "高风险医嘱 - 化学药物治疗（示例）",
+      "conditions": [
+        { "matchType": "orderCode", "value": "CHEMO", "description": "化疗药物医嘱" }
+      ],
+      "requirements": [
+        { "category": "consent", "required": true, "docType": "consent_chemo", "docName": "化疗知情同意书", "remark": "化疗前必须签署，包含不良反应告知" },
+        { "category": "consent", "required": true, "docType": "consent_chemo_plan", "docName": "化疗方案知情同意书", "remark": "含化疗方案及周期" },
+        { "category": "record", "required": true, "docType": "record_chemo", "docName": "化疗记录单", "remark": "药物剂量、滴速、时间" },
+        { "category": "record", "required": true, "docType": "record_chemo_adverse", "docName": "化疗不良反应观察记录", "remark": "每次化疗后记录" },
+        { "category": "record", "required": true, "docType": "record_course", "docName": "病程记录", "remark": "化疗期间每日记录" }
+      ],
+      "priority": 18,
+      "description": "化疗患者必须具备的完整文书",
+      "enabled": true
+    },
+    {
+      "ruleId": "MDC_G01_SAMPLE",
+      "name": "MDC_G 泌尿系统 - 肾脏手术（示例）",
+      "conditions": [
+        { "matchType": "drgPrefix", "value": "G01", "description": "MDC_G01 肾脏手术" },
+        { "matchType": "surgeryCode", "value": "55.11", "description": "肾切除术" }
+      ],
+      "requirements": [
+        { "category": "consent", "required": true, "docType": "consent_urology", "docName": "泌尿外科手术知情同意书", "remark": "包含肾脏切除风险" },
+        { "category": "consent", "required": true, "docType": "consent_anesthesia", "docName": "麻醉知情同意书", "remark": "全身麻醉/硬膜外麻醉" },
+        { "category": "record", "required": true, "docType": "record_preoperative", "docName": "术前小结", "remark": "包含肾功能评估" },
+        { "category": "record", "required": true, "docType": "record_operation", "docName": "手术记录", "remark": "包含术中所见" },
+        { "category": "record", "required": true, "docType": "record_postoperative", "docName": "术后病程记录", "remark": "关注尿量及肾功能" }
+      ],
+      "priority": 10,
+      "description": "肾脏手术患者文书清单",
+      "enabled": true
+    },
+    {
+      "ruleId": "MDC_D02_SAMPLE",
+      "name": "MDC_D 消化系统 - 胆囊切除术（示例）",
+      "conditions": [
+        { "matchType": "drgPrefix", "value": "D02", "description": "MDC_D02 胆道手术" },
+        { "matchType": "surgeryCode", "value": "51.23", "description": "腹腔镜胆囊切除术" }
+      ],
+      "requirements": [
+        { "category": "consent", "required": true, "docType": "consent_cholecystectomy", "docName": "胆囊切除术知情同意书", "remark": "包含腹腔镜转开腹风险" },
+        { "category": "consent", "required": true, "docType": "consent_anesthesia", "docName": "麻醉知情同意书", "remark": "全身麻醉" },
+        { "category": "record", "required": true, "docType": "record_preoperative", "docName": "术前小结", "remark": "包含胆道专科检查" },
+        { "category": "record", "required": true, "docType": "record_operation", "docName": "手术记录", "remark": "包含胆道探查结果" },
+        { "category": "record", "required": true, "docType": "record_postoperative", "docName": "术后病程记录", "remark": "关注肝功能变化" }
+      ],
+      "priority": 9,
+      "description": "胆囊手术患者基本文书清单",
+      "enabled": true
+    },
+    {
+      "ruleId": "ORDER_DVP_SAMPLE",
+      "name": "高风险医嘱 - 深静脉穿刺（示例）",
+      "conditions": [
+        { "matchType": "orderCode", "value": "DVP", "description": "深静脉穿刺" }
+      ],
+      "requirements": [
+        { "category": "consent", "required": true, "docType": "consent_dvp", "docName": "深静脉穿刺知情同意书", "remark": "有创操作前签署" },
+        { "category": "record", "required": true, "docType": "record_procedure", "docName": "有创操作记录", "remark": "置管位置、深度、并发症" },
+        { "category": "record", "required": true, "docType": "record_nursing", "docName": "护理记录", "remark": "导管维护记录" }
+      ],
+      "priority": 15,
+      "description": "深静脉穿刺患者必须具备的文书",
+      "enabled": true
+    },
+    {
+      "ruleId": "ORDER_ICU_SAMPLE",
+      "name": "高风险操作 - ICU转入（示例）",
+      "conditions": [
+        { "matchType": "orderCode", "value": "ICU", "description": "ICU转入医嘱" }
+      ],
+      "requirements": [
+        { "category": "record", "required": true, "docType": "record_icu_admission", "docName": "ICU转入记录", "remark": "包含转入原因及APACHE评分" },
+        { "category": "record", "required": true, "docType": "record_icu_daily", "docName": "ICU每日病程记录", "remark": "每日至少一次" },
+        { "category": "record", "required": true, "docType": "record_icu_transfer", "docName": "ICU转出记录", "remark": "包含转出原因及去向" }
+      ],
+      "priority": 14,
+      "description": "ICU转入患者必须具备的文书",
+      "enabled": true
+    }
+  ],
+  "metadata": {
+    "totalRules": 13,
+    "coverage": {
+      "mdcClasses": 7,
+      "surgeryTypes": 6,
+      "highRiskOrders": 4
+    },
+    "note": "简化版规则，仅覆盖示例数据场景"
+  }
+}

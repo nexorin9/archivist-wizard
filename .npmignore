@@ -1,0 +1,53 @@
+# Source files
+src/
+
+# Data and templates
+data/
+templates/
+
+# Development files
+*.ts
+*.tsx
+tsconfig.json
+tsconfig.*.json
+.env
+.env.*
+*.md
+
+# Test files
+test/
+tests/
+*.test.ts
+*.spec.ts
+coverage/
+
+# Build output
+dist/
+
+# Logs
+logs/
+*.log
+
+# Cache
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Temporary files
+*.tmp
+*.temp
+*.temp.*

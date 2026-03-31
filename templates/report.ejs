@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title || '归档完整性逆向推断报告' %></title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- ECharts 5.x -->
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+  <style>
+    body {
+      padding: 20px;
+      background-color: #f5f5f5;
+    }
+    .card {
+      margin-bottom: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      border-radius: 8px;
+    }
+    .table {
+      background-color: white;
+    }
+    h1, h2, h3, h4, h5 {
+      color: #333;
+    }
+    .display-4 {
+      font-size: 2.5rem;
+      font-weight: bold;
+    }
+    .table td, .table th {
+      vertical-align: middle;
+    }
+    code {
+      background-color: #f8f9fa;
+      padding: 2px 6px;
+      border-radius: 3px;
+    }
+    .status-badge {
+      font-size: 0.9rem;
+      padding: 0.4em 0.8em;
+    }
+    .chart-container {
+      min-height: 300px;
+    }
+    .search-box {
+      max-width: 300px;
+      margin-bottom: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container-fluid">
+    <!-- 报告头部 -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <h1 class="text-center">📋 归档完整性逆向推断报告</h1>
+        <p class="text-center text-muted">
+          <%= title || '批量检查报告' %> | 生成时间: <%= generatedAt || new Date().toLocaleString('zh-CN') %>
+        </p>
+        <% if (dataSource) { %>
+        <p class="text-center text-muted">数据来源: <%= dataSource %></p>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- 概览卡片行 -->
+    <div class="row mb-4">
+      <div class="col-md-3">
+        <div class="card text-center">
+          <div class="card-body">
+            <h5 class="card-title">总患者数</h5>
+            <p class="card-text display-4"><%= summary?.totalPatients || results?.length || 0 %></p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card text-center">
+          <div class="card-body">
+            <h5 class="card-title">总体完成率</h5>
+            <% const completionPercent = ((summary?.completionRate || 0) * 100).toFixed(1); %>
+            <% const completionClass = completionPercent >= 80 ? 'success' : completionPercent >= 50 ? 'warning' : 'danger'; %>
+            <p class="card-text display-4 text-<%= completionClass %>"><%= completionPercent %>%</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card text-center">
+          <div class="card-body">
+            <h5 class="card-title">总缺失文书</h5>
+            <p class="card-text display-4 text-warning"><%= summary?.missingCount || 0 %></p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card text-center">
+          <div class="card-body">
+            <h5 class="card-title">高风险科室数</h5>
+            <p class="card-text display-4 text-danger"><%= summary?.highRiskCount || 0 %></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ECharts 图表区域 -->
+    <div class="row mb-4">
+      <!-- 图表1：完成率仪表盘 -->
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h5>📊 总体完成率仪表盘</h5>
+          </div>
+          <div class="card-body chart-container">
+            <div id="gaugeChart" style="height: 280px;"></div>
+          </div>
+        </div>
+      </div>
+      <!-- 图表2：缺失文书类型排名 TOP10 -->
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h5>📈 缺失文书类型排名 TOP10</h5>
+          </div>
+          <div class="card-body chart-container">
+            <div id="rankingChart" style="height: 280px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row mb-4">
+      <!-- 图表3：科室缺失率排名 -->
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h5>🏥 科室缺失率排名</h5>
+          </div>
+          <div class="card-body chart-container">
+            <div id="deptChart" style="height: 280px;"></div>
+          </div>
+        </div>
+      </div>
+      <!-- 图表4：缺失趋势折线图 -->
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h5>📉 患者完成率分布</h5>
+          </div>
+          <div class="card-body chart-container">
+            <div id="distributionChart" style="height: 280px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 详细缺失清单表格 -->
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5>📋 详细缺失清单</h5>
+        <input type="text" id="searchBox" class="form-control search-box" placeholder="搜索患者ID、科室或文书类型...">
+      </div>
+      <div class="card-body" style="overflow-x: auto;">
+        <table class="table table-striped table-hover table-sm" id="missingTable">
+          <thead>
+            <tr>
+              <th onclick="sortTable(0)" style="cursor: pointer;"># <span class="sort-icon">↕</span></th>
+              <th onclick="sortTable(1)" style="cursor: pointer;">患者ID <span class="sort-icon">↕</span></th>
+              <th onclick="sortTable(2)" style="cursor: pointer;">科室 <span class="sort-icon">↕</span></th>
+              <th onclick="sortTable(3)" style="cursor: pointer;">DRG <span class="sort-icon">↕</span></th>
+              <th onclick="sortTable(4)" style="cursor: pointer;">缺失文书类型 <span class="sort-icon">↕</span></th>
+              <th onclick="sortTable(5)" style="cursor: pointer;">缺失文书名称 <span class="sort-icon">↕</span></th>
+              <th onclick="sortTable(6)" style="cursor: pointer;">应备时间 <span class="sort-icon">↕</span></th>
+              <th>操作建议</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <% if (results && results.length > 0) { %>
+              <% let rowNum = 1; %>
+              <% results.forEach(function(patient) { %>
+                <% if (patient.missingDocuments && patient.missingDocuments.length > 0) { %>
+                  <% patient.missingDocuments.forEach(function(doc) { %>
+                    <tr>
+                      <td><%= rowNum++ %></td>
+                      <td><strong><%= patient.patientId %></strong></td>
+                      <td><%= patient.dept || '-' %></td>
+                      <td><code><%= patient.drgCode || '-' %></code></td>
+                      <td><span class="badge bg-secondary"><%= doc.docType || doc.category || '-' %></span></td>
+                      <td><%= doc.docName || '-' %></td>
+                      <td><%= patient.admissionDate || '-' %></td>
+                      <td>
+                        <% if (doc.alternatives && doc.alternatives.length > 0) { %>
+                          <span class="text-info">可使用替代: <%= doc.alternatives.join(', ') %></span>
+                        <% } else { %>
+                          <span class="text-muted">请联系病案室补齐</span>
+                        <% } %>
+                      </td>
+                    </tr>
+                  <% }); %>
+                <% } %>
+              <% }); %>
+            <% } else { %>
+              <tr>
+                <td colspan="8" class="text-center text-muted">无缺失数据</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 页脚 -->
+    <div class="mt-4 text-center text-muted">
+      <p>归档完整性逆向推断引擎 v1.0.0 | 技术栈: Node.js + TypeScript + ECharts</p>
+      <p>本报告由系统自动生成，仅供参考。具体数据以病案室归档记录为准。</p>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // 表格搜索功能
+    document.getElementById('searchBox').addEventListener('keyup', function() {
+      const searchText = this.value.toLowerCase();
+      const rows = document.getElementById('tableBody').getElementsByTagName('tr');
+
+      for (let row of rows) {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(searchText) ? '' : 'none';
+      }
+    });
+
+    // 表格排序功能
+    function sortTable(columnIndex) {
+      const table = document.getElementById('missingTable');
+      const tbody = table.tbody;
+      const rows = Array.from(tbody.rows);
+
+      const sortedRows = rows.sort(function(a, b) {
+        const aText = a.cells[columnIndex].textContent.trim();
+        const bText = b.cells[columnIndex].textContent.trim();
+
+        // 尝试数字排序
+        const aNum = parseFloat(aText);
+        const bNum = parseFloat(bText);
+        if (!isNaN(aNum) && !isNaN(bNum)) {
+          return aNum - bNum;
+        }
+        return aText.localeCompare(bText, 'zh-CN');
+      });
+
+      sortedRows.forEach(row => tbody.appendChild(row));
+    }
+
+    // ECharts 图表初始化
+    document.addEventListener('DOMContentLoaded', function() {
+      // 图表1：完成率仪表盘
+      const gaugeChart = echarts.init(document.getElementById('gaugeChart'));
+      const completionPercent = <%= ((summary?.completionRate || 0) * 100).toFixed(1) %>;
+      gaugeChart.setOption({
+        series: [{
+          type: 'gauge',
+          startAngle: 180,
+          endAngle: 0,
+          min: 0,
+          max: 100,
+          splitNumber: 10,
+          axisLine: {
+            lineStyle: {
+              width: 20,
+              color: [
+                [0.3, '#dc3545'],
+                [0.7, '#ffc107'],
+                [1, '#28a745']
+              ]
+            }
+          },
+          pointer: { itemStyle: { color: '#333' } },
+          axisTick: { distance: -20, length: 5 },
+          splitLine: { distance: -20, length: 10 },
+          axisLabel: { distance: 15, color: '#666', formatter: '{value}%' },
+          detail: { valueAnimation: true, formatter: '{value}%', color: '#333', fontSize: 24 },
+          data: [{ value: completionPercent, name: '完成率' }]
+        }],
+        title: { text: '总体完成率', left: 'center', top: 10 }
+      });
+
+      // 图表2：缺失文书类型排名 TOP10
+      const rankingChart = echarts.init(document.getElementById('rankingChart'));
+      const missingTypeRanking = <%= JSON.stringify(chartsData?.missingTypeRanking || []) %>;
+      const rankingLabels = missingTypeRanking.map(function(r) { return r.docName; });
+      const rankingCounts = missingTypeRanking.map(function(r) { return r.missingCount; });
+
+      if (rankingLabels.length > 0) {
+        rankingChart.setOption({
+          tooltip: { trigger: 'axis' },
+          grid: { left: '3%', right: '4%', bottom: '15%', containLabel: true },
+          xAxis: { type: 'category', data: rankingLabels, axisLabel: { rotate: 45, interval: 0 } },
+          yAxis: { type: 'value', name: '缺失次数' },
+          series: [{
+            data: rankingCounts,
+            type: 'bar',
+            itemStyle: {
+              color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                { offset: 0, color: '#dc3545' },
+                { offset: 1, color: '#ff6b6b' }
+              ])
+            }
+          }]
+        });
+      } else {
+        document.getElementById('rankingChart').innerHTML = '<p class="text-center text-muted p-5">无缺失数据</p>';
+      }
+
+      // 图表3：科室缺失率排名
+      const deptChart = echarts.init(document.getElementById('deptChart'));
+      const deptStats = <%= JSON.stringify(chartsData?.deptStats || []) %>;
+
+      if (deptStats.length > 0) {
+        const deptLabels = deptStats.slice(0, 10).map(function(d) { return d.dept; });
+        const deptRates = deptStats.slice(0, 10).map(function(d) { return (d.missingRate * 100).toFixed(1); });
+
+        deptChart.setOption({
+          tooltip: { trigger: 'axis' },
+          grid: { left: '3%', right: '4%', bottom: '15%', containLabel: true },
+          xAxis: { type: 'category', data: deptLabels, axisLabel: { rotate: 45, interval: 0 } },
+          yAxis: { type: 'value', name: '缺失率(%)', max: 100 },
+          series: [{
+            data: deptRates,
+            type: 'bar',
+            itemStyle: {
+              color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                { offset: 0, color: '#ffc107' },
+                { offset: 1, color: '#ff6b6b' }
+              ])
+            }
+          }]
+        });
+      } else {
+        document.getElementById('deptChart').innerHTML = '<p class="text-center text-muted p-5">无科室数据</p>';
+      }
+
+      // 图表4：患者完成率分布
+      const distributionChart = echarts.init(document.getElementById('distributionChart'));
+      const patients = <%= JSON.stringify(results || []) %>;
+
+      if (patients.length > 0) {
+        const patientIds = patients.map(function(p) { return p.patientId; });
+        const completionRates = patients.map(function(p) { return (p.completionRate * 100).toFixed(1); });
+
+        distributionChart.setOption({
+          tooltip: { trigger: 'axis' },
+          grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+          xAxis: { type: 'category', data: patientIds, axisLabel: { rotate: 45, interval: 0 } },
+          yAxis: { type: 'value', name: '完成率(%)', max: 100 },
+          series: [{
+            data: completionRates,
+            type: 'line',
+            smooth: true,
+            lineStyle: { width: 2 },
+            areaStyle: {
+              color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                { offset: 0, color: 'rgba(40, 167, 69, 0.5)' },
+                { offset: 1, color: 'rgba(40, 167, 69, 0.1)' }
+              ])
+            },
+            itemStyle: { color: '#28a745' }
+          }]
+        });
+      } else {
+        document.getElementById('distributionChart').innerHTML = '<p class="text-center text-muted p-5">无患者数据</p>';
+      }
+
+      // 响应式调整
+      window.addEventListener('resize', function() {
+        gaugeChart.resize();
+        rankingChart.resize();
+        deptChart.resize();
+        distributionChart.resize();
+      });
+    });
+  </script>
+</body>
+</html>

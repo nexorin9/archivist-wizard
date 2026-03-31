@@ -1,0 +1,51 @@
+# 归档完整性逆向推断引擎 - Docker Compose 示例
+# 使用方法：
+#   1. 准备本地数据目录，将患者数据和归档数据放入
+#   2. 根据实际情况修改 volumes 挂载路径
+#   3. 运行: docker-compose up [command] [args...]
+
+services:
+  archivist-wizard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    # 使用本地已构建的镜像（注释掉 build 指令使用此配置）
+    # image: archivist-wizard:latest
+
+    # 容器名称
+    container_name: archivist-wizard
+
+    # 交互模式：始终重新创建容器
+    # 使用 -it 参数时需要 TTY 支持
+    stdin_open: true
+    tty: true
+
+    # 环境变量
+    environment:
+      - NODE_ENV=production
+      - LOG_LEVEL=info
+      - DEFAULT_MAPPING_PATH=data/default-mapping.json
+      - WATCH_DEBOUNCE_MS=2000
+
+    # 卷挂载：本地数据目录映射到容器内
+    # 将本地 ./data 目录挂载到容器内 /app/data
+    volumes:
+      - ./data:/app/data:ro
+      # 可选：挂载自定义规则映射表
+      # - ./custom-mapping.json:/app/custom-mapping.json:ro
+      # 可选：挂载输出目录（用于保存报告）
+      # - ./output:/app/output
+      # 挂载 logs 目录（容器内 logs 目录需有写入权限）
+      - archivist-wizard-logs:/app/logs
+
+    # 工作目录
+    working_dir: /app
+
+    # 入口命令（默认显示帮助）
+    # 使用 docker-compose run archivist-wizard check ... 覆盖
+    command: --help
+
+# 命名卷定义
+volumes:
+  archivist-wizard-logs:
+    driver: local

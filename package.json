@@ -1,0 +1,37 @@
+{
+  "name": "archivist-wizard",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "归档完整性逆向推断引擎 - 读取医保DRG分组、手术类型、关键医嘱等患者数据，自动逆向推断该患者住院期间应存在的病历文书清单",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "cli": "tsx src/cli.ts",
+    "dev": "tsx src/cli.ts"
+  },
+  "keywords": [
+    "medical",
+    "hospital",
+    "drg",
+    "archive",
+    "document",
+    "healthcare"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "chokidar": "^5.0.0",
+    "commander": "^12.0.0",
+    "csv-parse": "^5.0.0",
+    "ejson": "^2.0.0",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@types/chokidar": "^1.7.5",
+    "@types/node": "^20.0.0",
+    "tsx": "^4.0.0",
+    "typescript": "^5.0.0"
+  }
+}

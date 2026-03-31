@@ -1,0 +1,51 @@
+# Dependencies
+node_modules/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Build output
+dist/
+build/
+coverage/
+
+# Logs
+logs/
+*.log
+
+# Cache
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.cache
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Round metadata
+score.json
+*.log
+
+# Data (keep sample-*)
+data/*.csv
+data/*.json
+!data/sample-*
+
+# Keep these
+!README.md
+!README_EN.md
+!LICENSE
+!package.json
+!tsconfig.json
